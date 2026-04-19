@@ -1,0 +1,35 @@
+# syntax=docker/dockerfile:1
+ARG RUBY_VERSION=4.0.2
+FROM ruby:$RUBY_VERSION-slim
+
+# Variáveis de ambiente
+ENV LANG C.UTF-8
+ENV RAILS_ENV=development
+ENV RAILS_LOG_TO_STDOUT=true
+ENV BUNDLE_PATH=/bundle
+
+# Instalação de dependências do sistema
+RUN apt-get update -qq && \
+    apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    libyaml-dev \
+    postgresql-client \
+    curl && \
+    rm -rf /var/lib/apt/lists/*
+
+# Criação do diretório da aplicação
+WORKDIR /rails
+
+# Copia e instala as gems
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
+# Copia o restante do código da aplicação
+COPY . .
+
+# Expõe a porta do servidor Rails
+EXPOSE 3000
+
+# Comando para iniciar o servidor
+CMD ["./bin/dev"]
