@@ -20,9 +20,31 @@ module Api
       end
 
       def signin
+        user = User.authenticate_by(email: user_params[:email], password: user_params[:password])
+        
+        if user
+          issue_tokens(user)
+
+          render json: {
+            session: { access_token: @access_token, user: UserBlueprint.render_as_json(user) }
+          }, status: :created
+        else
+          render json: { error: 'Credenciais inválidas' }, status: :unauthorized
+        end
       end
 
       def refresh
+        payload = JwtService.decode(cookies.signed[:refresh_token])
+
+        if payload && !JwtDenylist.exists?(jti: payload[:jti])
+          user = User.find_by(id: payload[:user_id])
+          issue_tokens(user)
+
+          render json: { access_token: @access_token }
+        else
+          render json: { error: 'Sessão expirada' }, status: :unauthorized
+        end
+
       end
 
       private
