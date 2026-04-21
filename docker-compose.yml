@@ -19,6 +19,8 @@ services:
       context: .
       dockerfile: Dockerfile.dev
     command: bash -c "bundle check || bundle install && rm -f tmp/pids/server.pid && bin/rails db:prepare && bin/rails server -b 0.0.0.0"
+    stdin_open: true
+    tty: true
     volumes:
       - .:/rails
       - bundle_cache:/bundle
@@ -47,7 +49,7 @@ services:
       - .:/rails
       - bundle_cache:/bundle
     depends_on:
-      web:
+      db:
         condition: service_healthy
     environment:
       - DATABASE_HOST=db
