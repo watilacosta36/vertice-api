@@ -6,6 +6,7 @@ Rails.application.routes.draw do
       post "auth/signup", to: "auth#signup"
       post "auth/signin", to: "auth#signin"
       post "auth/refresh", to: "auth#refresh"
+      get "auth/me", to: "auth#me"
     end
   end
 end

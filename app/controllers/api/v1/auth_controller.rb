@@ -21,7 +21,7 @@ module Api
 
       def signin
         user = User.authenticate_by(email: user_params[:email], password: user_params[:password])
-        
+
         if user
           issue_tokens(user)
 
@@ -34,18 +34,23 @@ module Api
       end
 
       def refresh
-        payload = JwtService.decode(cookies.signed[:refresh_token])
+        payload = JwtService.decode(cookies[:refresh_token])
 
         if payload && !JwtDenylist.exists?(jti: payload[:jti])
           user = User.find_by(id: payload[:user_id])
-          issue_tokens(user)
 
-          render json: { access_token: @access_token }
+          if user
+            issue_tokens(user)
+            render json: { access_token: @access_token }
+          else
+            render json: { error: 'Usuário não encontrado' }, status: :unauthorized
+          end
         else
           render json: { error: 'Sessão expirada' }, status: :unauthorized
         end
-
       end
+
+      def me = render json: UserBlueprint.render(Current.user, root: :user)
 
       private
 
@@ -53,11 +58,11 @@ module Api
         @access_token = JwtService.encode(user)
         refresh_token =  JwtService.encode(user, 7.days.from_now)
 
-        cookies.signed[:refresh_token] = {
+        cookies[:refresh_token] = {
           value: refresh_token,
           httponly: true,
           secure: Rails.env.production?,
-          same_site: :strict,
+          same_site: :lax,
           expires: 7.days.from_now
         }
       end
@@ -71,20 +76,7 @@ module Api
         ) if payload
       end
 
-      def user_params
-        params.require(:auth).permit(:email, :password)
-      end
+      def user_params = params.require(:auth).permit(:email, :password)
     end
   end
 end
-
-# signup / signin
-# {
-#   "session": {
-#     "access_token": "eyJhbGciOiJIUzI1NiIsInR...",
-#     "user": {
-#       "id": "uuid-do-usuario",
-#       "email": "corretor@exemplo.com"
-#     }
-#   }
-# }
