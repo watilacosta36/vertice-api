@@ -1,12 +1,17 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
+  mount SolidQueue::Engine, at: "/solid-queue"
+
   namespace :api do
     namespace :v1 do
-      post "auth/signup", to: "auth#signup"
-      post "auth/signin", to: "auth#signin"
-      post "auth/refresh", to: "auth#refresh"
-      get "auth/me", to: "auth#me"
+      scope "auth", controller: :auth do
+        post :signup
+        post :signin
+        post :refresh
+        get :me
+        delete :signout
+      end
     end
   end
 end

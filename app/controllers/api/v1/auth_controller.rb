@@ -50,7 +50,16 @@ module Api
         end
       end
 
-      def me = render json: UserBlueprint.render(Current.user, root: :user)
+      def me
+        render json: UserBlueprint.render(Current.user, root: :user)
+      end
+
+      def signout
+        revoke_token(token_from_header)
+        revoke_token(cookies[:refresh_token]) if cookies[:refresh_token].present?
+        cookies.delete(:revoke_token)
+        head :no_content
+      end
 
       private
 
@@ -71,10 +80,11 @@ module Api
       def revoke_token(token)
         payload = JwtService.decode(token)
 
-        JwtDenylist.create!(
-          jti: payload[:jti],
-          exp: Time.at(payload[:exp])
-        ) if payload
+        return unless payload
+
+        JwtDenylist.find_or_create_by!(jti: payload[:jti]) do |denylist|
+          denylist.exp = Time.at(payload[:exp])
+        end
       end
 
       def user_params = params.require(:auth).permit(:email, :password)

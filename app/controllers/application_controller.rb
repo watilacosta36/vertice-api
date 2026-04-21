@@ -6,8 +6,7 @@ class ApplicationController < ActionController::API
   private
 
   def authenticate_request!
-    token = request.headers["Authorization"]&.split(" ")&.last
-    payload = JwtService.decode(token)
+    payload = JwtService.decode(token_from_header)
 
     if payload && !JwtDenylist.exists?(jti: payload[:jti])
       Current.user = User.find_by(id: payload[:user_id])
@@ -15,4 +14,6 @@ class ApplicationController < ActionController::API
 
     render json: { error: "Não Autorizado" }, status: :unauthorized unless Current.user
   end
+
+  def token_from_header = request.headers["Authorization"]&.split(" ")&.last
 end

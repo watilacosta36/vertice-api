@@ -1,8 +1,8 @@
 source "https://rubygems.org"
 
-gem 'blueprinter'
+gem "blueprinter"
 
-gem 'jwt'
+gem "jwt"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.1"
