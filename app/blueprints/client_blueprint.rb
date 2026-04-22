@@ -3,5 +3,9 @@
 class ClientBlueprint < Blueprinter::Base
   identifier :id
 
-  fields :tenant_id, :name, :phone, :cpf, :email, :status, :last_status_changed_at, :created_at
+  fields :name, :phone, :cpf, :email
+
+  view :extended do
+    fields :status, :last_status_changed_at, :created_at, :tenant_id
+  end
 end

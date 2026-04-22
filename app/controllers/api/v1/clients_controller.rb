@@ -2,19 +2,19 @@
 
 module Api::V1
   class ClientsController < ApplicationController
-    before_action :set_user, only: [ :index, :create, :destroy ]
+    before_action :set_user, only: [ :index, :create, :destroy, :update ]
 
     def index
       clients = @user.clients
 
-      render json: ClientBlueprint.render(clients)
+      render json: ClientBlueprint.render(clients, view: :extended)
     end
 
     def create
       client = @user.clients.build(client_params)
 
       if client.save
-        render json: ClientBlueprint.render(client), status: :created
+        render json: ClientBlueprint.render(client, view: :extended), status: :created
       else
         render json: { errors: client.errors }, status: :unprocessable_entity
       end
@@ -26,7 +26,17 @@ module Api::V1
 
       render json: { success: true }, status: :no_content
     rescue ActiveRecord::RecordNotFound => e
-      render json: { errors: 'Registro não encontrado' }, status: :not_found
+      render json: { errors: "Registro não encontrado" }, status: :not_found
+    end
+
+    def update
+      client = @user.clients.find(params[:id])
+
+      if client.update(client_params)
+        render json: ClientBlueprint.render(client), status: :ok
+      else
+        render json: { errors: client.errors }, status: :unprocessable_entity
+      end
     end
 
     private
