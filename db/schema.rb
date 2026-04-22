@@ -10,10 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_21_195410) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_21_220218) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
+
+  create_table "clients", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "cpf"
+    t.datetime "created_at", null: false
+    t.string "email"
+    t.datetime "last_status_changed_at"
+    t.string "name"
+    t.string "phone"
+    t.integer "status", default: 0
+    t.uuid "tenant_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_clients_on_email"
+    t.index ["tenant_id"], name: "index_clients_on_tenant_id"
+  end
 
   create_table "jwt_denylists", force: :cascade do |t|
     t.datetime "created_at", null: false
@@ -32,4 +46,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_21_195410) do
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
   end
+
+  add_foreign_key "clients", "users", column: "tenant_id"
 end

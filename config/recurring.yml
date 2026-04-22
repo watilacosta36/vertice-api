@@ -7,7 +7,7 @@ production:
     class: CleanupDenylistJob
     schedule: "every day at 3am"
 
-development:
-  limpeza_de_tokens_para_teste:
-    class: CleanupDenylistJob
-    schedule: "every 5 minute"
+#development:
+#  limpeza_de_tokens_para_teste:
+#    class: CleanupDenylistJob
+#    schedule: "every 5 minute"

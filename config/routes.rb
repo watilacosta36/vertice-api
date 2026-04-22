@@ -12,6 +12,8 @@ Rails.application.routes.draw do
         get :me
         delete :signout
       end
+
+      resources :clients, only: [:index, :create, :destroy]
     end
   end
 end
