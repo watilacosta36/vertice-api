@@ -3,6 +3,7 @@
 module Api::V1
   class ClientsController < ApplicationController
     before_action :set_user, only: [ :index, :create, :destroy, :update ]
+    before_action :find_client, only: [ :destroy, :update, :status ]
 
     def index
       clients = @user.clients
@@ -21,8 +22,7 @@ module Api::V1
     end
 
     def destroy
-      client = @user.clients.find(params[:id])
-      client.destroy!
+      @client.destroy!
 
       render json: { success: true }, status: :no_content
     rescue ActiveRecord::RecordNotFound => e
@@ -30,12 +30,18 @@ module Api::V1
     end
 
     def update
-      client = @user.clients.find(params[:id])
-
-      if client.update(client_params)
-        render json: ClientBlueprint.render(client), status: :ok
+      if @client.update(client_params)
+        render json: ClientBlueprint.render(@client), status: :ok
       else
-        render json: { errors: client.errors }, status: :unprocessable_entity
+        render json: { errors: @client.errors }, status: :unprocessable_entity
+      end
+    end
+
+    def status
+      if @client.update(status_params)
+        render json: ClientBlueprint.render(@client, view: :extended), status: :ok
+      else
+        render json: { errors: @client.errors }, status: :unprocessable_entity
       end
     end
 
@@ -45,6 +51,13 @@ module Api::V1
       @user = Current.user
     end
 
+    def find_client
+      @user = set_user
+      @client = @user.clients.find(params[:id])
+    end
+
     def client_params = params.require(:client).permit(:name, :phone, :cpf, :email, :status)
+
+    def status_params = params.require(:client).permit(:status)
   end
 end

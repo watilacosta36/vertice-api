@@ -13,7 +13,9 @@ Rails.application.routes.draw do
         delete :signout
       end
 
-      resources :clients, only: [:index, :create, :destroy, :update]
+      resources :clients, only: [ :index, :create, :destroy, :update ] do
+        patch :status, on: :member
+      end
     end
   end
 end
