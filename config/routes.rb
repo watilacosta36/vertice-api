@@ -18,7 +18,9 @@ Rails.application.routes.draw do
         patch :status, on: :member
       end
 
-      resources :notification_settings, only: [ :index, :create ]
+      resources :notification_settings, only: [ :index ] do
+        patch :update, on: :collection
+      end
     end
   end
 end

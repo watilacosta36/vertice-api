@@ -6,18 +6,22 @@ module Api::V1
       render json: NotificationSettingBlueprint.render(notification_settings, view: :normal)
     end
 
-    def create
+    def update
       settings = permitted_params.map do |setting_params|
-        Current.user.notification_settings.build(setting_params)
+        setting = Current.user.notification_settings.find_or_initialize_by(
+          status: setting_params[:status]
+        )
+
+        setting.delay_minutes = setting_params[:delay_minutes]
+        setting
       end
 
       if settings.all?(&:valid?)
-        settings.each(&:save!)
+        settings.each(&:save)
 
         render json: { success: true }, status: :created
       else
-        errors = settings.flat_map { |setting| setting.errors.full_messages }
-
+        errors = settings.flat_map { |setting| setting.errors.full_messages }.uniq
         render json: { errors: errors }, status: :unprocessable_entity
       end
     end
