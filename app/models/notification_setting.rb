@@ -2,6 +2,7 @@ class NotificationSetting < ApplicationRecord
   belongs_to :user
 
   validates :delay_minutes, presence: true, numericality: { only_integer: true, greater_than: 0 }
+  validates :status, presence: true, uniqueness: { scope: :user }
 
   enum :status, {
     in_analysis: 0,

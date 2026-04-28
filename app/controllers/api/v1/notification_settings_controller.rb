@@ -17,6 +17,7 @@ module Api::V1
         render json: { success: true }, status: :created
       else
         errors = settings.flat_map { |setting| setting.errors.full_messages }
+
         render json: { errors: errors }, status: :unprocessable_entity
       end
     end
