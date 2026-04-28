@@ -1,7 +1,8 @@
-Rails.application.routes.draw do
-  get "up" => "rails/health#show", as: :rails_health_check
+require 'solid_queue_monitor'
 
-  mount SolidQueue::Engine, at: "/solid-queue"
+Rails.application.routes.draw do
+  mount SolidQueueMonitor::Engine => '/solid_queue'
+  get "up" => "rails/health#show", as: :rails_health_check
 
   namespace :api do
     namespace :v1 do
@@ -16,6 +17,8 @@ Rails.application.routes.draw do
       resources :clients, only: [ :index, :create, :destroy, :update ] do
         patch :status, on: :member
       end
+
+      resources :notification_settings, only: [ :index, :create ]
     end
   end
 end

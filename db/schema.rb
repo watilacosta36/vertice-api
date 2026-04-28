@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_21_220218) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_27_233515) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -38,6 +38,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_21_220218) do
     t.index ["jti"], name: "index_jwt_denylists_on_jti", unique: true
   end
 
+  create_table "notification_settings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "delay_minutes", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["user_id", "status"], name: "index_notification_settings_on_user_id_and_status", unique: true
+    t.index ["user_id"], name: "index_notification_settings_on_user_id"
+  end
+
+  create_table "push_subscriptions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.jsonb "subscription", default: {}, null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
+  end
+
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email"
@@ -48,4 +66,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_21_220218) do
   end
 
   add_foreign_key "clients", "users", column: "tenant_id"
+  add_foreign_key "notification_settings", "users"
+  add_foreign_key "push_subscriptions", "users"
 end

@@ -56,7 +56,7 @@ module Api::V1
       @client = @user.clients.find(params[:id])
     end
 
-    def client_params = params.require(:client).permit(:name, :phone, :cpf, :email, :status)
+    def client_params = params.require(:client).permit(:name, :phone, :cpf, :email)
 
     def status_params = params.require(:client).permit(:status)
   end

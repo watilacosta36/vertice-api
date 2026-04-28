@@ -10,4 +10,4 @@ production:
 #development:
 #  limpeza_de_tokens_para_teste:
 #    class: CleanupDenylistJob
-#    schedule: "every 5 minute"
+#    schedule: "every 1 minute"
