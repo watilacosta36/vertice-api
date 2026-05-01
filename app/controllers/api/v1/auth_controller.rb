@@ -57,7 +57,7 @@ module Api
       def signout
         revoke_token(token_from_header)
         revoke_token(cookies[:refresh_token]) if cookies[:refresh_token].present?
-        cookies.delete(:revoke_token)
+        cookies.delete(:refresh_token)
         head :no_content
       end
 
@@ -87,7 +87,7 @@ module Api
         end
       end
 
-      def user_params = params.require(:auth).permit(:email, :password)
+      def user_params = params.require(:auth).permit(:email, :password, :name)
     end
   end
 end

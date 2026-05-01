@@ -1,0 +1,9 @@
+pt-BR:
+  enums:
+    client:
+      status:
+        in_analysis: "em análise"
+        rejected: "rejeitado"
+        waiting_launch: "aguardando lançamento"
+        credit_restriction: "com restrição de crédito"
+        pending_documentation: "com documentação pendente"

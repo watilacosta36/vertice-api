@@ -3,8 +3,10 @@ require "active_support/core_ext/integer/time"
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
-  # Permite requisições vindas do host do docker.
+  # Permite requisições vindas do host do docker e de tuneis como o zrok.
   config.hosts << "host.docker.internal"
+  config.hosts << /.*\.zrok\.io\z/
+  config.hosts << /.*\.ngrok-free\.app\z/
 
   # Make code changes take effect immediately without server restart.
   config.enable_reloading = true
