@@ -3,5 +3,5 @@
 class UserBlueprint < Blueprinter::Base
   identifier :id
 
-  fields :email
+  fields :email, :name
 end
