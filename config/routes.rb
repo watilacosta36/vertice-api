@@ -21,6 +21,10 @@ Rails.application.routes.draw do
       resources :notification_settings, only: [ :index ] do
         patch :update, on: :collection
       end
+
+      resources :notifications, only: [] do
+        post :subscribe, on: :collection
+      end
     end
   end
 end
