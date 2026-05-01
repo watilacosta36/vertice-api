@@ -1,10 +1,5 @@
-# frozen_string_literal: true
-
 # Valida a unicidade de uma chave específica dentro de uma coluna JSONB.
-#
-# Exemplo de uso no modelo:
-#   validates :subscription, uniqueness_on_jsonb_key: { key: 'endpoint' }
-#
+
 class UniquenessOnJsonbKeyValidator < ActiveModel::EachValidator
   def validate_each(record, attribute, value)
     key = options.fetch(:key)
