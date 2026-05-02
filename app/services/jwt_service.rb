@@ -7,7 +7,8 @@ class JwtService
     payload = {
       user_id: user.id,
       jti: SecureRandom.uuid,
-      exp: exp.to_i
+      exp: exp.to_i,
+      iat: Time.current.to_i
     }
 
     JWT.encode(payload, SECRET, "HS256")

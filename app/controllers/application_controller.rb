@@ -9,10 +9,18 @@ class ApplicationController < ActionController::API
     payload = JwtService.decode(token_from_header)
 
     if payload && !JwtDenylist.exists?(jti: payload[:jti])
-      Current.user = User.find_by(id: payload[:user_id])
+      user = User.find_by(id: payload[:user_id])
+
+      if user
+        token_issued_at = Time.zone.at(payload[:iat] || 0)
+
+        if user.tokens_invalidated_at.nil? || token_issued_at >= user.tokens_invalidated_at
+          Current.user = user
+        end
+      end
     end
 
-    render json: { error: "Não Autorizado" }, status: :unauthorized unless Current.user
+    render json: { error: "Sessão expirada. Por favor, faça login novamente." }, status: :unauthorized unless Current.user
   end
 
   def token_from_header = request.headers["Authorization"]&.split(" ")&.last
