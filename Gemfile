@@ -58,4 +58,5 @@ group :development, :test do
 
   gem "awesome_print"
   gem "pry-rails"
+  gem "letter_opener_web", "~> 3.0"
 end

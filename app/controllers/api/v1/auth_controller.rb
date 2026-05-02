@@ -3,7 +3,8 @@
 module Api
   module V1
     class AuthController < ApplicationController
-      skip_before_action :authenticate_request!, only: [ :signup, :signin, :refresh ]
+      skip_before_action :authenticate_request!, only: [ :signup, :signin, :refresh, :password_reset_request,
+                                                         :verify_reset_token, :password_reset ]
 
       def signup
         user = User.new(user_params)
@@ -39,7 +40,9 @@ module Api
         if payload && !JwtDenylist.exists?(jti: payload[:jti])
           user = User.find_by(id: payload[:user_id])
 
-          if user
+          token_issued_at = Time.zone.at(payload[:iat] || 0)
+
+          if user && (user.tokens_invalidated_at.nil? || token_issued_at >= user.tokens_invalidated_at)
             issue_tokens(user)
             render json: { access_token: @access_token }
           else
@@ -59,6 +62,55 @@ module Api
         revoke_token(cookies[:refresh_token]) if cookies[:refresh_token].present?
         cookies.delete(:refresh_token)
         head :no_content
+      end
+
+      def password_reset_request
+        user = User.find_by(email: params[:email])
+
+        if user
+          code = SecureRandom.alphanumeric(10)
+          user.update_columns(password_reset_code: code, password_reset_expires_at: 1.hour.from_now)
+
+          UserMailer.with(user: user, code: code).password_reset.deliver_later
+        end
+
+        render json: { message: "Se o e-mail existir, você receberá um código." }, status: :ok
+      end
+
+      def verify_reset_token
+        user = User.find_by(email: params[:email])
+
+        if user && params[:token] == user.password_reset_code && user.password_reset_expires_at > Time.current
+          render json: { message: "Código válido." }, status: :ok
+        else
+          render json: { error: "Código inválido ou expirado." }, status: :unprocessable_entity
+        end
+      end
+
+      def password_reset
+        user = User.find_by(email: params[:email])
+
+        if user && params[:token] == user.password_reset_code && user.password_reset_expires_at > Time.current
+          if user.update(
+            password: params[:password],
+            password_reset_code: nil,
+            password_reset_expires_at: nil,
+            tokens_invalidated_at: Time.current
+          )
+
+          issue_tokens(user)
+
+          render json: {
+            message: "Senha atualizada com sucesso.",
+            access_token: @access_token,
+            user: UserBlueprint.render_as_json(user)
+          }, status: :ok
+          else
+            render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
+          end
+        else
+          render json: { error: "Código inválido ou expirado." }, status: :unprocessable_entity
+        end
       end
 
       private

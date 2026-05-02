@@ -4,6 +4,8 @@ Rails.application.routes.draw do
   mount SolidQueueMonitor::Engine => '/solid_queue'
   get "up" => "rails/health#show", as: :rails_health_check
 
+  mount LetterOpenerWeb::Engine, at: "/email" if Rails.env.development?
+
   namespace :api do
     namespace :v1 do
       scope "auth", controller: :auth do
@@ -12,6 +14,9 @@ Rails.application.routes.draw do
         post :refresh
         get :me
         delete :signout
+        post :password_reset_request
+        post :verify_reset_token
+        post :password_reset
       end
 
       resources :clients, only: [ :index, :create, :destroy, :update ] do
