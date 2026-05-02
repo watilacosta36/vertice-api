@@ -2,11 +2,14 @@
 class SendPushAlertJob < ApplicationJob
   queue_as :push_notifications
 
+  include ActionView::Helpers::DateHelper
+
   def perform(client_id, delay)
     client      = Client.find(client_id)
     client_status = I18n.t("enums.client.status.#{client.status}", locale: :"pt-BR")
 
-    payload_msg = "O cliente #{client.name} está no status '#{client_status}' por mais de #{delay} minutos."
+    humanized_delay = distance_of_time_in_words(delay.minutes)
+    payload_msg = "O cliente #{client.name} está no status '#{client_status}' por mais de #{humanized_delay}."
     payload     = { title: "Alerta de Status do Cliente", body: payload_msg }
 
     client.tenant.push_subscriptions.find_each do |sub|
