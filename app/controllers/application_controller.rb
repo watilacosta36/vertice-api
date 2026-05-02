@@ -1,7 +1,11 @@
 class ApplicationController < ActionController::API
   include ActionController::Cookies
+  include Pundit::Authorization
 
+  after_action :verify_authorized
   before_action :authenticate_request!
+
+  rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
   private
 
@@ -24,4 +28,8 @@ class ApplicationController < ActionController::API
   end
 
   def token_from_header = request.headers["Authorization"]&.split(" ")&.last
+
+  def user_not_authorized
+    render json: { error: "User not authorized" }, status: :unauthorized
+  end
 end

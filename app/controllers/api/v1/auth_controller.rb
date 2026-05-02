@@ -3,8 +3,9 @@
 module Api
   module V1
     class AuthController < ApplicationController
-      skip_before_action :authenticate_request!, only: [ :signup, :signin, :refresh, :password_reset_request,
-                                                         :verify_reset_token, :password_reset ]
+      skip_before_action :authenticate_request!, only: [
+        :signup, :signin, :refresh, :password_reset_request, :verify_reset_token, :password_reset
+      ]
 
       def signup
         user = User.new(user_params)
@@ -21,6 +22,7 @@ module Api
       end
 
       def signin
+        # skip_authorization
         user = User.authenticate_by(email: user_params[:email], password: user_params[:password])
 
         if user
