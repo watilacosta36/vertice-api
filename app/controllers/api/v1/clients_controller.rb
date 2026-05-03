@@ -2,17 +2,17 @@
 
 module Api::V1
   class ClientsController < ApplicationController
-    before_action :set_user, only: [ :index, :create, :destroy, :update ]
+    before_action :set_user, only: [ :create, :destroy, :update ]
     before_action :find_client, only: [ :destroy, :update, :status ]
 
     def index
-      clients = @user.clients
+      clients = authorize policy_scope(Client)
 
       render json: ClientBlueprint.render(clients, view: :extended)
     end
 
     def create
-      client = @user.clients.build(client_params)
+      client = authorize @user.clients.build(client_params)
 
       if client.save
         render json: ClientBlueprint.render(client, view: :extended), status: :created
@@ -30,11 +30,9 @@ module Api::V1
     end
 
     def update
-      if @client.update(client_params)
-        render json: ClientBlueprint.render(@client), status: :ok
-      else
-        render json: { errors: @client.errors }, status: :unprocessable_entity
-      end
+      @client.update!(client_params)
+
+      render json: ClientBlueprint.render(@client), status: :ok
     end
 
     def status
@@ -53,7 +51,9 @@ module Api::V1
 
     def find_client
       @user = set_user
-      @client = @user.clients.find(params[:id])
+      @client = authorize @user.clients.find(params[:id])
+    rescue ActiveRecord::RecordNotFound => e
+      render json: { errors: "Registro não encontrado" }, status: :not_found
     end
 
     def client_params = params.require(:client).permit(:name, :phone, :cpf, :email)

@@ -2,7 +2,7 @@ class ApplicationController < ActionController::API
   include ActionController::Cookies
   include Pundit::Authorization
 
-  after_action :verify_authorized
+  after_action :verify_pundit_authorization
   before_action :authenticate_request!
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
@@ -34,4 +34,12 @@ class ApplicationController < ActionController::API
   end
 
   def pundit_user = Current.user
+
+  def verify_pundit_authorization
+    if action_name == "index"
+      verify_policy_scoped
+    else
+      verify_authorized
+    end
+  end
 end
