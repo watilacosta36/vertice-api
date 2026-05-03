@@ -32,4 +32,6 @@ class ApplicationController < ActionController::API
   def user_not_authorized
     render json: { error: "User not authorized" }, status: :unauthorized
   end
+
+  def pundit_user = Current.user
 end

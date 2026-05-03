@@ -5,5 +5,5 @@ Rails.application.config.to_prepare do
   SolidQueue::Process.logger = Logger.new(nil)
 
   # Dica: Se quiser silenciar TODAS as queries internas do banco do Solid Queue, descomente a linha abaixo:
-  # SolidQueue::Record.logger = Logger.new(nil)
+  SolidQueue::Record.logger = Logger.new(nil)
 end

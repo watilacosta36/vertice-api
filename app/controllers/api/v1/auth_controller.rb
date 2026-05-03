@@ -7,6 +7,10 @@ module Api
         :signup, :signin, :refresh, :password_reset_request, :verify_reset_token, :password_reset
       ]
 
+      before_action :skip_authorizations!, only: [
+        :signup, :signin, :refresh, :password_reset_request, :password_reset, :verify_reset_token
+      ]
+
       def signup
         user = User.new(user_params)
 
@@ -22,7 +26,6 @@ module Api
       end
 
       def signin
-        # skip_authorization
         user = User.authenticate_by(email: user_params[:email], password: user_params[:password])
 
         if user
@@ -56,10 +59,12 @@ module Api
       end
 
       def me
+        authorize Current.user
         render json: UserBlueprint.render(Current.user, root: :user)
       end
 
       def signout
+        authorize Current.user
         revoke_token(token_from_header)
         revoke_token(cookies[:refresh_token]) if cookies[:refresh_token].present?
         cookies.delete(:refresh_token)
@@ -142,6 +147,8 @@ module Api
       end
 
       def user_params = params.require(:auth).permit(:email, :password, :name)
+
+      def skip_authorizations! = skip_authorization
     end
   end
 end

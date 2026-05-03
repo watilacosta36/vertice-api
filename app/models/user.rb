@@ -5,6 +5,11 @@ class User < ApplicationRecord
   has_many :notification_settings, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
 
+  validates :password, presence: true
+  validates :email, uniqueness: true, presence: true
 
-  validates :email, :password, presence: true
+  enum :profile, {
+    member: 0,
+    admin: 1
+  }, default: :member
 end
