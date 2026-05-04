@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class ClientPolicy < ApplicationPolicy
   class Scope < ApplicationPolicy::Scope
     def initialize(user, scope)

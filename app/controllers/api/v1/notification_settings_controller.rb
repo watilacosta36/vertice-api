@@ -1,7 +1,7 @@
 module Api::V1
   class NotificationSettingsController < ApplicationController
     def index
-      notification_settings = Current.user.notification_settings
+      notification_settings = authorize policy_scope(NotificationSetting)
 
       render json: NotificationSettingBlueprint.render(notification_settings, view: :normal)
     end
