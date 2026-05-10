@@ -15,4 +15,8 @@ class NotificationSettingPolicy < ApplicationPolicy
   def index?
     user.member? || user.admin?
   end
+
+  def update?
+    user.member? || user.admin?
+  end
 end

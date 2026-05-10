@@ -1,6 +1,8 @@
 module Api::V1
   class NotificationsController < ApplicationController
     def subscribe
+      authorize :notification, :subscribe?
+
       push_sub = Current.user.push_subscriptions.build(push_subscription_params)
 
       if push_sub.save

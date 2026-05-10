@@ -7,8 +7,10 @@ module Api::V1
     end
 
     def update
+      scoped_settings = authorize policy_scope(NotificationSetting)
+
       settings = permitted_params.map do |setting_params|
-        setting = Current.user.notification_settings.find_or_initialize_by(
+        setting = scoped_settings.find_or_initialize_by(
           status: setting_params[:status]
         )
 
@@ -19,7 +21,7 @@ module Api::V1
       if settings.all?(&:valid?)
         settings.each(&:save)
 
-        render json: { success: true }, status: :created
+        render json: { success: true }, status: :ok
       else
         errors = settings.flat_map { |setting| setting.errors.full_messages }.uniq
         render json: { errors: errors }, status: :unprocessable_entity
@@ -29,7 +31,8 @@ module Api::V1
     private
 
     def permitted_params
-      params.permit(notification_setting: [ :status, :delay_minutes ]).require(:notification_setting)
+      settings = params.permit(notification_setting: [ :status, :delay_minutes ]).require(:notification_setting)
+      settings.is_a?(Array) ? settings : [ settings ]
     end
   end
 end
