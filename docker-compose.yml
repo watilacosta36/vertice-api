@@ -55,7 +55,30 @@ services:
       - DATABASE_HOST=db
       - DATABASE_USER=postgres
       - DATABASE_PASSWORD=password
+  errbit_db:
+    image: mongo:4.4
+    container_name: errbit_mongodb
+    restart: always # Garante que o banco suba sozinho se o servidor reiniciar
+    volumes:
+      - errbit_mongo_data:/data/db
+
+  errbit:
+    image: errbit/errbit
+    container_name: vertice_errbit_app
+    restart: always
+    environment:
+      - MONGO_URL=mongodb://errbit_db:27017/errbit
+      - RAILS_ENV=${ERRBIT_RAILS_ENV:-test}
+      - SECRET_KEY_BASE=${ERRBIT_SECRET_KEY_BASE:-d52fa2c30084de5be8252f19066308ba42f0352d83b29485090ec60ae0509715b327d0d2c98e62f471da2c854291115fac8f2ee9e94c833eca8ea84a195a8650}
+      - ERRBIT_PROTOCOL=http
+      - RAILS_FORCE_SSL=false
+      - ERRBIT_EMAIL_NOTIFIER=false
+    ports:
+      - "7005:3000"
+    depends_on:
+      - errbit_db
 
 volumes:
   postgres_data:
   bundle_cache:
+  errbit_mongo_data:

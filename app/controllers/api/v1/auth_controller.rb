@@ -78,7 +78,11 @@ module Api
           code = SecureRandom.alphanumeric(10)
           user.update_columns(password_reset_code: code, password_reset_expires_at: 1.hour.from_now)
 
-          UserMailer.with(user: user, code: code).password_reset.deliver_later
+          begin
+            UserMailer.with(user: user, code: code).password_reset.deliver_later
+          rescue StandardError => e
+            Airbrake.notify(e, action: "password_reset_request", user_email: user.email)
+          end
         end
 
         render json: { message: "Se o e-mail existir, você receberá um código." }, status: :ok
@@ -141,8 +145,12 @@ module Api
 
         return unless payload
 
-        JwtDenylist.find_or_create_by!(jti: payload[:jti]) do |denylist|
-          denylist.exp = Time.at(payload[:exp])
+        begin
+          JwtDenylist.find_or_create_by!(jti: payload[:jti]) do |denylist|
+            denylist.exp = Time.at(payload[:exp])
+          end
+        rescue StandardError => e
+          Airbrake.notify(e, action: "revoke_token", jti: payload[:jti])
         end
       end
 
