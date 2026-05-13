@@ -27,9 +27,10 @@ class SendPushAlertJob < ApplicationJob
         )
       rescue WebPush::ExpiredSubscription => e
          sub.destroy
-         Rails.logger.error("WebPush failed: #{e.message}")
+         Rails.logger.info("WebPush subscription expired and removed: #{e.message}")
       rescue StandardError => e
-         Rails.logger.error("WebPush failed: #{e.message}")
+         Airbrake.notify(e, job: "SendPushAlertJob", client_id: client.id, subscription_id: sub.id)
+         Rails.logger.error("WebPush error for subscription #{sub.id}: #{e.message}")
       end
     end
   end

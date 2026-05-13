@@ -19,9 +19,15 @@ module Api::V1
       end
 
       if settings.all?(&:valid?)
-        settings.each(&:save)
-
-        render json: { success: true }, status: :ok
+        begin
+          ActiveRecord::Base.transaction do
+            settings.each(&:save!)
+          end
+          render json: { success: true }, status: :ok
+        rescue StandardError => e
+          Airbrake.notify(e, action: "update_notification_settings", user_id: Current.user.id)
+          render json: { errors: [ "Não foi possível salvar as configurações no momento. Tente novamente." ] }, status: :unprocessable_entity
+        end
       else
         errors = settings.flat_map { |setting| setting.errors.full_messages }.uniq
         render json: { errors: errors }, status: :unprocessable_entity

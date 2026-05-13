@@ -10,6 +10,9 @@ module Api::V1
       else
         render json: { errors: push_sub.errors.full_messages }, status: :unprocessable_entity
       end
+    rescue StandardError => e
+      Airbrake.notify(e, action: "subscribe_push_notification", user_id: Current.user.id)
+      render json: { errors: ["Não foi possível registrar o dispositivo para notificações no momento. Tente novamente mais tarde."] }, status: :unprocessable_entity
     end
 
     private

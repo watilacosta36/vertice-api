@@ -24,15 +24,18 @@ module Api::V1
     def destroy
       @client.destroy!
 
-      render json: { success: true }, status: :no_content
-    rescue ActiveRecord::RecordNotFound => e
-      render json: { errors: "Registro não encontrado" }, status: :not_found
+      head :no_content
+    rescue ActiveRecord::RecordNotDestroyed => e
+      Airbrake.notify(e, action: "destroy", client_id: @client.id, user_id: Current.user.id)
+      render json: { errors: "Não foi possível excluir o cliente no momento." }, status: :unprocessable_entity
     end
 
     def update
-      @client.update!(client_params)
-
-      render json: ClientBlueprint.render(@client), status: :ok
+      if @client.update(client_params)
+        render json: ClientBlueprint.render(@client), status: :ok
+      else
+        render json: { errors: @client.errors }, status: :unprocessable_entity
+      end
     end
 
     def status

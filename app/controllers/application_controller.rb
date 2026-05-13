@@ -5,6 +5,8 @@ class ApplicationController < ActionController::API
   after_action :verify_pundit_authorization
   before_action :authenticate_request!
 
+  rescue_from StandardError, with: :handle_unexpected_error
+
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
   private
@@ -29,8 +31,17 @@ class ApplicationController < ActionController::API
 
   def token_from_header = request.headers["Authorization"]&.split(" ")&.last
 
+  def handle_unexpected_error(exception)
+    Airbrake.notify(exception, 
+                    controller: controller_name, 
+                    action: action_name, 
+                    params: request.filtered_parameters)
+
+    render json: { error: "Ocorreu um erro interno no servidor. Nossa equipe já foi notificada." }, status: :internal_server_error
+  end
+
   def user_not_authorized
-    render json: { error: "User not authorized" }, status: :unauthorized
+    render json: { error: "Você não possui permissão para realizar esta ação." }, status: :forbidden
   end
 
   def pundit_user = Current.user

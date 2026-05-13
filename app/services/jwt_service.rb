@@ -19,5 +19,8 @@ class JwtService
     HashWithIndifferentAccess.new(body)
   rescue JWT::DecodeError
     nil
+  rescue StandardError => e
+    Airbrake.notify(e, component: "JwtService", method: "decode", token_class: token.class.name)
+    nil
   end
 end

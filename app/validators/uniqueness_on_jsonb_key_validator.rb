@@ -7,9 +7,14 @@ class UniquenessOnJsonbKeyValidator < ActiveModel::EachValidator
 
     return unless value.is_a?(Hash) && value[key].present?
 
-    scope = record.class.where("#{attribute}->>'#{key}' = ?", value[key])
-    scope = scope.where.not(id: record.id) if record.persisted?
+    begin
+      scope = record.class.where("#{attribute}->>'#{key}' = ?", value[key])
+      scope = scope.where.not(id: record.id) if record.persisted?
+      record.errors.add(attribute, message) if scope.exists?
+    rescue StandardError => e
+      Airbrake.notify(e, component: "UniquenessOnJsonbKeyValidator", record_class: record.class.name)
 
-    record.errors.add(attribute, message) if scope.exists?
+      record.errors.add(:base, "Não foi possível validar as informações no momento devido a uma instabilidade.")
+    end
   end
 end
