@@ -44,8 +44,8 @@ production:
   primary: &primary_production
     <<: *default
     database: vertice_api_production
-    username: vertice_api
-    password: <%= ENV["VERTICE_API_DATABASE_PASSWORD"] %>
+    username: <%= ENV.fetch("DATABASE_USER", "vertice_api") %>
+    password: <%= ENV["DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
     database: vertice_api_production_cache
