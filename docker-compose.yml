@@ -58,7 +58,7 @@ services:
   errbit_db:
     image: mongo:4.4
     container_name: errbit_mongodb
-    restart: always # Garante que o banco suba sozinho se o servidor reiniciar
+    restart: always
     volumes:
       - errbit_mongo_data:/data/db
 
