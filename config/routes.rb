@@ -1,6 +1,8 @@
 require 'solid_queue_monitor'
 
 Rails.application.routes.draw do
+  root to: ->(env) { [200, { 'Content-Type' => 'application/json' }, [{ status: 'ok', message: 'Vertice API is running' }.to_json]] }
+
   mount SolidQueueMonitor::Engine => '/solid_queue'
   get "up" => "rails/health#show", as: :rails_health_check
 
