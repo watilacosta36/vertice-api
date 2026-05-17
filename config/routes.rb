@@ -38,6 +38,8 @@ Rails.application.routes.draw do
           post :subscription_created, on: :collection
         end
       end
+
+      resources :leads, only: [ :create ]
     end
   end
 end

@@ -1,4 +1,26 @@
 pt-BR:
+  activerecord:
+    models:
+      lead:
+        one: "Lead"
+        other: "Leads"
+    attributes:
+      lead:
+        name: "Nome"
+        email: "E-mail"
+        plan: "Plano"
+    errors:
+      messages:
+        blank: "não pode ficar em branco"
+        inclusion: "não está incluído(a) na lista"
+        invalid: "não é válido"
+        taken: "já está em uso"
+        not_a_number: "não é um número"
+        too_short: "é muito curto (mínimo de %{count} caracteres)"
+        too_long: "é muito longo (máximo de %{count} caracteres)"
+        confirmation: "não confere com a confirmação"
+        required: "é obrigatório(a)"
+
   datetime:
     distance_in_words:
       half_a_minute: "meio minuto"
