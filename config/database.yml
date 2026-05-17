@@ -27,18 +27,6 @@ test:
   primary:
     <<: *default
     database: vertice_api_test
-  cache:
-    <<: *default
-    database: vertice_api_test_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *default
-    database: vertice_api_test_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *default
-    database: vertice_api_test_cable
-    migrations_paths: db/cable_migrate
 
 production:
   primary: &primary_production

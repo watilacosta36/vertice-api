@@ -1,9 +1,9 @@
-require 'solid_queue_monitor'
+require "solid_queue_monitor"
 
 Rails.application.routes.draw do
-  root to: ->(env) { [200, { 'Content-Type' => 'application/json' }, [{ status: 'ok', message: 'Vertice API is running' }.to_json]] }
+  root to: ->(env) { [ 200, { "Content-Type" => "application/json" }, [ { status: "ok", message: "Vertice API is running" }.to_json ] ] }
 
-  mount SolidQueueMonitor::Engine => '/solid_queue'
+  mount SolidQueueMonitor::Engine => "/solid_queue"
   get "up" => "rails/health#show", as: :rails_health_check
 
   mount LetterOpenerWeb::Engine, at: "/email" if Rails.env.development?
@@ -31,6 +31,12 @@ Rails.application.routes.draw do
 
       resources :notifications, only: [] do
         post :subscribe, on: :collection
+      end
+
+      namespace :webhooks do
+        resources :asaas do
+          post :subscription_created, on: :collection
+        end
       end
     end
   end
