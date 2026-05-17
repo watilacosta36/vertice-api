@@ -6,7 +6,7 @@ module Api::V1
     skip_after_action :verify_pundit_authorization
 
     def create
-      lead = Lead.new(lead_params)
+      lead = Lead.new(lead_params.merge(submitted_at: Time.current)) # TODO: remover submitted_at do model e do banco.
 
       if lead.save
         render json: { message: "Lead salvo com sucesso." }, status: :created
@@ -18,9 +18,7 @@ module Api::V1
     private
 
     def lead_params
-      params.permit(:name, :email, :plan, :submittedAt).tap do |p|
-        p[:submitted_at] = p.delete(:submittedAt) if p.key?(:submittedAt)
-      end
+      params.require(:lead).permit(:name, :email, :plan)
     end
   end
 end
