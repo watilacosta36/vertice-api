@@ -4,7 +4,7 @@ gem "blueprinter"
 
 gem "jwt"
 
-gem "solid_queue_monitor", "~> 1.2"
+gem "solid_queue_monitor", "~> 2.1"
 
 gem "web-push"
 
