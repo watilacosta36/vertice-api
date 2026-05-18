@@ -1,6 +1,8 @@
 class Client < ApplicationRecord
   belongs_to :tenant, class_name: "User"
 
+  encrypts :cpf, deterministic: true
+
   validates :cpf, uniqueness: true
   validates :phone, presence: true
   validates :name, presence: true

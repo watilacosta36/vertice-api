@@ -18,7 +18,7 @@ module Api::V1
     private
 
     def lead_params
-      params.require(:lead).permit(:name, :email, :plan)
+      params.require(:lead).permit(:name, :email, :plan, :consented_at, :consent_version)
     end
   end
 end
