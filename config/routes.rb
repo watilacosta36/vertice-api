@@ -31,6 +31,7 @@ Rails.application.routes.draw do
 
       resources :notifications, only: [] do
         post :subscribe, on: :collection
+        delete :destroy_all, on: :collection
       end
 
       namespace :webhooks do

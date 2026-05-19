@@ -14,4 +14,8 @@ class NotificationPolicy < ApplicationPolicy
   def subscribe?
     user.present? && user.member?
   end
+
+  def destroy_all?
+    user.present? && user.member?
+  end
 end

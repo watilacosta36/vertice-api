@@ -12,7 +12,24 @@ module Api::V1
       end
     rescue StandardError => e
       Airbrake.notify(e, action: "subscribe_push_notification", user_id: Current.user.id)
-      render json: { errors: ["Não foi possível registrar o dispositivo para notificações no momento. Tente novamente mais tarde."] }, status: :unprocessable_entity
+
+      render json: {
+        errors: ["Não foi possível registrar o dispositivo para notificações no momento. Tente novamente mais tarde."]
+      }, status: :unprocessable_entity
+    end
+
+    def destroy_all
+      authorize :notification, :destroy_all?
+
+      Current.user.push_subscriptions.find_each(&:destroy!)
+
+      render json: { message: 'Notificações desativadas.' }, status: :ok
+    rescue ActiveRecord::RecordNotDestroyed => e
+      Airbrake.notify(e, action: "destroy_all_push_notifications", user_id: Current.user.id)
+
+      render json: {
+        errors: ["Não foi possível desativar as notificações no momento. Tente novamente mais tarde."]
+      }, status: :unprocessable_entity
     end
 
     private
