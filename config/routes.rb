@@ -40,6 +40,8 @@ Rails.application.routes.draw do
       end
 
       resources :leads, only: [ :create ]
+
+      delete "account", to: "accounts#destroy"
     end
   end
 end

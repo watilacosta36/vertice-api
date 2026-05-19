@@ -32,9 +32,9 @@ class ApplicationController < ActionController::API
   def token_from_header = request.headers["Authorization"]&.split(" ")&.last
 
   def handle_unexpected_error(exception)
-    Airbrake.notify(exception, 
-                    controller: controller_name, 
-                    action: action_name, 
+    Airbrake.notify(exception,
+                    controller: controller_name,
+                    action: action_name,
                     params: request.filtered_parameters)
 
     render json: { error: "Ocorreu um erro interno no servidor. Nossa equipe já foi notificada." }, status: :internal_server_error
