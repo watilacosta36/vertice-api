@@ -42,6 +42,7 @@ Rails.application.routes.draw do
       resources :leads, only: [ :create ]
 
       delete "account", to: "accounts#destroy"
+      get "account/export", to: "accounts#export"
     end
   end
 end
