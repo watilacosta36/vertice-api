@@ -13,9 +13,9 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
             "https://homeserver.tailf35e8e.ts.net:9000"
 
     resource "*",
-      headers: :any,
-      methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
-      credentials: true
+             headers: :any,
+             methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
+             credentials: true
   end
 
   # Local network – mobile devices on the same Wi-Fi (192.168.x.x / 10.x.x.x / 172.16-31.x.x)
@@ -23,9 +23,9 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     origins(/\Ahttp:\/\/(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(:\d+)?\z/)
 
     resource "*",
-      headers: :any,
-      methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
-      credentials: true
+             headers: :any,
+             methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
+             credentials: true
   end
 
   # Zrok / Ngrok tunnels for remote testing
@@ -33,9 +33,9 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     origins(/\Ahttps:\/\/.*\.zrok\.io\z/, /\Ahttps:\/\/.*\.ngrok-free\.app\z/)
 
     resource "*",
-      headers: :any,
-      methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
-      credentials: true
+             headers: :any,
+             methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
+             credentials: true
   end
 
   # Produção
@@ -43,9 +43,9 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     allow do
       origins ENV["FRONTEND_URL"]
       resource "*",
-        headers: :any,
-        methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
-        credentials: true
+               headers: :any,
+               methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
+               credentials: true
     end
   end
 end
