@@ -22,7 +22,10 @@ Rails.application.routes.draw do
       end
 
       resources :clients, only: [ :index, :create, :destroy, :update ] do
-        patch :status, on: :member
+        member do
+          patch :status
+          post :documents
+        end
       end
 
       resources :notification_settings, only: [ :index ] do
@@ -30,8 +33,10 @@ Rails.application.routes.draw do
       end
 
       resources :notifications, only: [] do
-        post :subscribe, on: :collection
-        delete :destroy_all, on: :collection
+        collection do
+          post :subscribe
+          delete :destroy_all
+        end
       end
 
       namespace :webhooks do

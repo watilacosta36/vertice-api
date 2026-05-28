@@ -1,5 +1,6 @@
 class Client < ApplicationRecord
   belongs_to :tenant, class_name: "User"
+  has_many :documents, dependent: :destroy
 
   encrypts :cpf, deterministic: true
 

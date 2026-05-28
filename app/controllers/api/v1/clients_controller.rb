@@ -3,7 +3,7 @@
 module Api::V1
   class ClientsController < ApplicationController
     before_action :set_user, only: [ :create, :destroy, :update ]
-    before_action :find_client, only: [ :destroy, :update, :status ]
+    before_action :find_client, only: [ :destroy, :update, :status, :documents ]
 
     def index
       clients = authorize policy_scope(Client)
@@ -46,6 +46,19 @@ module Api::V1
       end
     end
 
+    def documents
+      document = DocumentService.new(permitter_document_params, @client.id).call
+
+      render json: {
+        data: DocumentBlueprint.render_as_json(document, view: :extended),
+        message: "Documento enviado com sucesso."
+      }, status: :created
+    rescue ActiveRecord::RecordNotSaved => e
+      Airbrake.notify(e, action: "create", client_id: @client.id, user_id: Current.user.id)
+
+      render json: { errors: "Não foi possível salvar o documento no momento." }, status: :unprocessable_entity
+    end
+
     private
 
     def set_user
@@ -62,5 +75,7 @@ module Api::V1
     def client_params = params.require(:client).permit(:name, :phone, :cpf, :email)
 
     def status_params = params.require(:client).permit(:status)
+
+    def permitter_document_params = params.permit(:id, :document_type, :description, :file)
   end
 end
