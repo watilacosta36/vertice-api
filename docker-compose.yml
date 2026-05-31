@@ -66,6 +66,7 @@ services:
     image: errbit/errbit
     container_name: vertice_errbit_app
     restart: always
+    platform: linux/amd64
     environment:
       - MONGO_URL=mongodb://errbit_db:27017/errbit
       - RAILS_ENV=${ERRBIT_RAILS_ENV:-test}
