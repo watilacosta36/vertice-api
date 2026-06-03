@@ -24,8 +24,9 @@ Rails.application.routes.draw do
       resources :clients, only: [ :index, :create, :destroy, :update ] do
         member do
           patch :status
-          post :documents
         end
+
+        resources :documents, only: [ :index, :create ]
       end
 
       resources :notification_settings, only: [ :index ] do

@@ -64,7 +64,7 @@ services:
 
   errbit:
     image: errbit/errbit
-    container_name: vertice_errbit_app
+    container_name: acervoimob_errbit_app
     restart: always
     platform: linux/amd64
     environment:

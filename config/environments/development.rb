@@ -7,6 +7,8 @@ Rails.application.configure do
   config.hosts << "host.docker.internal"
   config.hosts << /.*\.zrok\.io\z/
   config.hosts << /.*\.ngrok-free\.app\z/
+  config.hosts << "web.acervoimob-api.orb.local"
+  config.hosts << "web.acervoimob-api.orb.local"
 
   # Make code changes take effect immediately without server restart.
   config.enable_reloading = true

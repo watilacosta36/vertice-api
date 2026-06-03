@@ -57,7 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_27_232703) do
     t.index ["tenant_id"], name: "index_clients_on_tenant_id"
   end
 
-  create_table "documents", force: :cascade do |t|
+  create_table "documents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "client_id", null: false
     t.string "content_type"
     t.datetime "created_at", null: false
