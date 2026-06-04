@@ -1,9 +1,19 @@
 module Api::V1
   class DocumentsController < ApplicationController
     def index
-      documents = policy_scope(@client.documents)
+      pagy, documents = pagy(:offset, policy_scope(@client.documents))
 
-      render json: documents, status: :ok
+      render json: DocumentBlueprint.render(
+        documents,
+        view: :extended,
+        root: :data,
+        meta: {
+          current_page: pagy.page,
+          per_page: pagy.limit,
+          total_count: pagy.count,
+          total_pages: pagy.last
+        }
+      ), status: :ok
     end
 
     def create

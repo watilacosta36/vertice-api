@@ -2,6 +2,7 @@ class ApplicationController < ActionController::API
   include ActionController::Cookies
   include Pundit::Authorization
   include Authenticated
+  include Pagy::Method
 
   after_action :verify_pundit_authorization
 
