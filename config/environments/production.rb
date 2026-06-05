@@ -28,7 +28,22 @@ Rails.application.configure do
   config.force_ssl = true
 
   # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  config.ssl_options = {
+    redirect: { exclude: ->(request) { request.path == "/up" } },
+    hsts: {
+      expires: 1.year,
+      subdomains: true,
+      preload: true
+    }
+  }
+
+  config.action_dispatch.default_headers = {
+    'X-Frame-Options' => 'DENY',
+    'X-Content-Type-Options' => 'nosniff',
+    'Referrer-Policy' => 'strict-origin-when-cross-origin',
+    'Content-Security-Policy' => "default-serc 'none'; frame-ancestors 'none'",
+    'X-XSS-Protection' => '0'
+  }
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]

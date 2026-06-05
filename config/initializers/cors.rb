@@ -28,22 +28,13 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
              credentials: true
   end
 
-  # Zrok / Ngrok tunnels for remote testing
-  allow do
-    origins(/\Ahttps:\/\/.*\.zrok\.io\z/, /\Ahttps:\/\/.*\.ngrok-free\.app\z/)
-
-    resource "*",
-             headers: :any,
-             methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
-             credentials: true
-  end
-
   # Produção
   if ENV["FRONTEND_URL"].present?
     allow do
       origins ENV["FRONTEND_URL"]
       resource "*",
                headers: :any,
+               expose: ['Authorization'],
                methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
                credentials: true
     end
