@@ -1,6 +1,8 @@
 class Document < ApplicationRecord
   belongs_to :client
 
+  has_one_attached :file
+
   validates :client_id,
             :document_type,
             :document_type_label, presence: true

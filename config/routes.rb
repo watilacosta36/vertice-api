@@ -26,7 +26,11 @@ Rails.application.routes.draw do
           patch :status
         end
 
-        resources :documents, only: [ :index, :create ]
+        resources :documents, only: [ :index, :create ] do
+          member do
+            post :signed_url
+          end
+        end
       end
 
       resources :notification_settings, only: [ :index ] do

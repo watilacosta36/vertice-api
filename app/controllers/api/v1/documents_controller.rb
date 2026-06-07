@@ -17,7 +17,9 @@ module Api::V1
     end
 
     def create
-      document = authorize DocumentService.new(permitter_document_params, @client.id).call
+      document = authorize @client.documents.build(permitter_document_params.except(:file))
+
+      DocumentService.new(document, permitter_document_params[:file]).create
 
       render json: {
         data: DocumentBlueprint.render_as_json(document, view: :extended),
@@ -27,6 +29,18 @@ module Api::V1
       Airbrake.notify(e, action: "create", client_id: @client.id, user_id: Current.user.id)
 
       render json: { errors: "Não foi possível salvar o documento no momento." }, status: :unprocessable_entity
+    end
+
+    def signed_url
+      document = authorize @client.documents.find(params[:id])
+
+      if document.file.attached?
+        render json: {
+          data: DocumentBlueprint.render_as_json(document, view: :signed_url),
+        }
+      else
+        render json: { error: "Documento não existe ou não pertence aos seus clientes." }, status: :not_found
+      end
     end
 
     private

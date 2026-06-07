@@ -5,6 +5,7 @@ module Authenticated
 
   included do
     before_action :authenticate_request!
+    before_action :set_user
     before_action :find_client
   end
 
@@ -27,10 +28,16 @@ module Authenticated
   end
 
   def find_client
-    return unless params[:client_id].present?
+    client_id_param = params[:client_id] || (controller_name == "clients" ? params[:id] : nil)
+    return unless client_id_param.present?
 
-    @user = set_user
-    @client = authorize @user.clients.find(params[:client_id])
+    client = @user.clients.find(client_id_param)
+
+    if controller_name == "clients"
+      @client = authorize(client)
+    else
+      @client = authorize(client, :show?)
+    end
   rescue ActiveRecord::RecordNotFound => e
     render json: { errors: "Registro não encontrado" }, status: :not_found
   end

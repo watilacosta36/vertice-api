@@ -3,6 +3,7 @@ class ApplicationController < ActionController::API
   include Pundit::Authorization
   include Authenticated
   include Pagy::Method
+  include ActiveStorage::SetCurrent
 
   after_action :verify_pundit_authorization
 

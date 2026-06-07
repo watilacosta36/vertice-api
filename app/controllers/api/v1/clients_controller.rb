@@ -2,9 +2,6 @@
 
 module Api::V1
   class ClientsController < ApplicationController
-    before_action :set_user, only: [ :create, :destroy, :update ]
-    before_action :find_client, only: [ :destroy, :update, :status ]
-
     def index
       clients = authorize policy_scope(Client)
 

@@ -20,6 +20,8 @@ class ClientPolicy < ApplicationPolicy
 
   def status? = update?
 
+  def show? = user_client?
+
   private
 
   def user_client? = record.tenant_id == user.id

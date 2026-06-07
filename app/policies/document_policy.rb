@@ -15,4 +15,6 @@ class DocumentPolicy < ApplicationPolicy
   def create?
     record.client.present? && record.client.tenant_id == user.id
   end
+
+  def signed_url? = create?
 end
