@@ -8,23 +8,18 @@ class Document < ApplicationRecord
             :document_type_label, presence: true
 
   validates :description, length: { maximum: 255 }
+  validates :file, presence: true
+
+  DOCUMENT_TYPES = {
+    "rg" => "Cédula de Identidade",
+    "cpf" => "Cadastro de Pessoa Física",
+    "proof_of_income" => "Comprovante de Renda",
+    "proof_of_address" => "Comprovante de Residência",
+    "marriage_certificate" => "Certidão de Casamento",
+    "work_card" => "Carteira de Trabalho"
+  }.freeze
 
   def self.chose_document_type_label(type)
-    case type
-    when "rg"
-      "Cédula de Identidade"
-    when "cpf"
-      "Cadastro de Pessoa Física"
-    when "proof_of_income"
-      "Comprovante de Renda"
-    when "proof_of_address"
-      "Comprovante de Residência"
-    when "marriage_certificate"
-      "Certidão de Casamento"
-    when "work_card"
-      "Carteira de Trabalho"
-    else
-      "Outros Documentos"
-    end
+    DOCUMENT_TYPES.fetch(type, "Outros Documentos")
   end
 end

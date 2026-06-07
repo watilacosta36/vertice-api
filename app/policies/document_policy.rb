@@ -17,4 +17,6 @@ class DocumentPolicy < ApplicationPolicy
   end
 
   def signed_url? = create?
+
+  def destroy? = create?
 end

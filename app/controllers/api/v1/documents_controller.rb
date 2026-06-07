@@ -31,6 +31,14 @@ module Api::V1
       render json: { errors: "Não foi possível salvar o documento no momento." }, status: :unprocessable_entity
     end
 
+    def destroy
+      document = authorize @client.documents.find(params[:id])
+
+      result = DocumentService.new(document).destroy
+
+      render json: result.except(:sucess, :status), status: result[:status]
+    end
+
     def signed_url
       document = authorize @client.documents.find(params[:id])
 

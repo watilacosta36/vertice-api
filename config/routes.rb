@@ -26,7 +26,7 @@ Rails.application.routes.draw do
           patch :status
         end
 
-        resources :documents, only: [ :index, :create ] do
+        resources :documents, only: [ :index, :create, :destroy ] do
           member do
             post :signed_url
           end
