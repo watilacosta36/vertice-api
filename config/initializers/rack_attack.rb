@@ -60,5 +60,14 @@ module Rack
         [{ error: "Muitas requisições. Por favor, aguarde um momento antes de tentar novamente." }.to_json]
       ]
     end
+
+    # TODO: Testar esse throttle para verificar o funcionamento
+    # 9. Limita downloads de ZIP a 10 por minuto por usuário autenticado
+    throttle("zip_download/user", limit: 10, period: 1.minute) do |req|
+      if req.path.include?("zip_download") && req.post?
+        # Usa o token como identificador (evita colisões por IP compartilhado/VPN)
+        req.env["HTTP_AUTHORIZATION"]
+      end
+    end
   end
 end
