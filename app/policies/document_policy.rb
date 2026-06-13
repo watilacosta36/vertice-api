@@ -19,4 +19,6 @@ class DocumentPolicy < ApplicationPolicy
   def signed_url? = create?
 
   def destroy? = create?
+
+  def zip_download? = create?
 end

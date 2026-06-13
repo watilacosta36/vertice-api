@@ -45,6 +45,12 @@ class DocumentService
       end
     end
 
+    destroy_document(document_id)
+  end
+
+  private
+
+  def destroy_document(document_id)
     begin
       document.destroy!
 
@@ -72,8 +78,6 @@ class DocumentService
       )
     end
   end
-
-  private
 
   def validate_file
     unless file.respond_to?(:original_filename) && file.respond_to?(:size) && file.respond_to?(:content_type)

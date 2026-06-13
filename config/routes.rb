@@ -27,6 +27,10 @@ Rails.application.routes.draw do
         end
 
         resources :documents, only: [ :index, :create, :destroy ] do
+          collection do
+            post :zip_download
+          end
+
           member do
             post :signed_url
           end

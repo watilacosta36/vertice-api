@@ -36,7 +36,7 @@ module Api::V1
 
       result = DocumentService.new(document).destroy
 
-      render json: result.except(:sucess, :status), status: result[:status]
+      render json: result.except(:success, :status), status: result[:status]
     end
 
     def signed_url
@@ -49,6 +49,26 @@ module Api::V1
       else
         render json: { error: "Documento não existe ou não pertence aos seus clientes." }, status: :not_found
       end
+    end
+
+    def zip_download
+      ids = params[:document_ids]
+      if ids.blank?
+        return render json: { error: "Selecione ao menos 1 documento." }, status: :unprocessable_entity
+      end
+
+      documents = policy_scope(@client.documents).where(id: ids)
+
+      zip_data, filename = ZipDocumentsService.new(documents, @client.name).call
+
+      # Mantemos o cabeçalho de rede no controller (evita cache no proxy/nginx)
+      response.headers["X-Accel-Buffering"] = "no"
+
+      send_data zip_data, type: "application/zip", filename: filename
+    rescue => err
+      Airbrake.notify("ZIP download failed: #{err.message}\n#{err.backtrace&.first(5)&.join("\n")}")
+      render json: { error: "Falha ao gerar o arquivo. Tente novamente." },
+             status: :internal_server_error
     end
 
     private
