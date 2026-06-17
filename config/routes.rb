@@ -48,10 +48,8 @@ Rails.application.routes.draw do
         end
       end
 
-      namespace :webhooks do
-        resources :asaas do
-          post :subscription_created, on: :collection
-        end
+      resource :checkout, only: [] do
+        post :create_session
       end
 
       resources :leads, only: [ :create ]

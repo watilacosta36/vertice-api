@@ -2,6 +2,8 @@ source "https://rubygems.org"
 
 gem "blueprinter"
 
+gem "faraday"
+
 gem "jwt"
 
 gem "solid_queue_monitor", "~> 1.2"
