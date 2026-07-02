@@ -10,7 +10,11 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
     origins "http://localhost:8080",
             "http://127.0.0.1:8080",
-            "https://homeserver.tailf35e8e.ts.net:9000"
+            "https://homeserver.tailf35e8e.ts.net:9000",
+            "52.67.12.206", # Asaas
+            "18.230.8.159", # Asaas
+            "54.94.136.112", # Asaas
+            "54.94.183.101" # Asaas
 
     resource "*",
              headers: :any,

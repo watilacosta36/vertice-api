@@ -21,6 +21,12 @@ Rails.application.routes.draw do
         post :password_reset
       end
 
+      namespace :webhooks do
+        scope "asaas" do
+          post :checkout_status, controller: :asaas
+        end
+      end
+
       resources :clients, only: [ :index, :create, :destroy, :update ] do
         member do
           patch :status

@@ -1,8 +1,5 @@
 module Api::V1
-  class CheckoutsController < ApplicationController
-    skip_before_action :authenticate_request!
-    skip_after_action :verify_pundit_authorization
-
+  class CheckoutsController < PublicController
     def create_session
       plan_id = params[:plan]
 

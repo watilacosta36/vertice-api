@@ -3,17 +3,18 @@
 module PaymentGateway
   module Adapters
     class Asaas < Base
-      def initialize
+      def initialize(api_client = ApiClient.new)
         @api_key = Rails.application.credentials.dig(:asaas, :api_key)
         @url = "https://api-sandbox.asaas.com/v3"
+        @api_client = api_client
       end
 
       def checkout(payload:)
         response = post_request("checkouts", payload)
-        response_parsed = JSON.parse(response.body)
+        body = response.body
 
         {
-          checkout_url: response_parsed["link"],
+          checkout_url: body.is_a?(Hash) ? body["link"] : nil,
           status: response.status
         }
       end
@@ -27,6 +28,7 @@ module PaymentGateway
           billingTypes: ["CREDIT_CARD"],
           chargeTypes: plan[:charge_types],
           minutesToExpire: 15,
+          externalReference: plan[:label].downcase,
           callback: {
             cancelUrl: "http://0.0.0.0:8080/checkout/cancelado",
             expiredUrl: "http://0.0.0.0:8080/checkout/expirado",
@@ -45,19 +47,7 @@ module PaymentGateway
           data[:installment] = { maxInstallmentCount: plan[:installments] }
         end
 
-        conn = Faraday.new(
-          url: @url,
-          headers: {
-            "accept": "application/json",
-            "User-Agent": "Acervoimob",
-            "content-type": "application/json",
-            "access_token": @api_key
-          }
-        )
-
-        conn.post(endpoint) do |req|
-          req.body = data.to_json
-        end
+        @api_client.post(endpoint, data)
       end
     end
   end

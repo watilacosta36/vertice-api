@@ -5,7 +5,7 @@ class User < ApplicationRecord
   has_many :notification_settings, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
 
-  validates :password, presence: true
+  validates :password, presence: true, on: :create
   validates :email, uniqueness: true, presence: true
 
   enum :profile, {
