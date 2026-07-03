@@ -12,14 +12,21 @@ class ProvisionNewTenantJob < ApplicationJob
     return unless customer
 
     user = User.find_or_initialize_by(email: customer["email"])
-    
+
+    is_new_account = user.new_record? || user.password_digest.blank?
+    temp_password = SecureRandom.alphanumeric(12) if is_new_account
+
     user.asaas_customer_id = customer["id"]
     user.name = customer["name"] if user.new_record? || user.name.blank?
-    user.password = "123456789" if user.password_digest.blank?
+    user.password = temp_password if is_new_account
     user.subscription_status = :active
     user.subscription_expires_at = calculate_subscription_expires(external_reference)
 
-    user.save!
+    if user.save!
+      if is_new_account
+        UserMailer.welcome_email(user, temp_password).deliver_later
+      end
+    end
   end
 
   private

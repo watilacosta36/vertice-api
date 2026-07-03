@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta content='text/html; charset=UTF-8' http-equiv='Content-Type' />
+  </head>
+  <body>
+    <h2>Olá, <%= @user.name || "Cliente" %>!</h2>
+    <p>O seu pagamento foi confirmado e seu cadastro na plataforma foi concluído com sucesso.</p>
+    <p>Para realizar o seu primeiro acesso, utilize as seguintes credenciais:</p>
+    
+    <ul>
+      <li><strong>E-mail:</strong> <%= @user.email %></li>
+      <li><strong>Senha Temporária:</strong> <code><%= @temp_password %></code></li>
+    </ul>
+    
+    <p><em>⚠️ Por questões de segurança, recomendamos fortemente que você altere sua senha imediatamente após o primeiro login.</em></p>
+    
+    <p>Abraços,<br>Equipe Acervo Imob</p>
+  </body>
+</html>
