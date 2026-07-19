@@ -6,7 +6,7 @@ gem "faraday"
 
 gem "jwt"
 
-gem "solid_queue_monitor", "~> 1.2"
+gem "solid_queue_monitor", "~> 2.2"
 
 gem "web-push"
 
