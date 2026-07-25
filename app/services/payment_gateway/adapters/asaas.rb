@@ -14,6 +14,7 @@ module PaymentGateway
         body = response.body
 
         {
+          id: body.is_a?(Hash) ? body["id"] : nil,
           checkout_url: body.is_a?(Hash) ? body["link"] : nil,
           status: response.status
         }

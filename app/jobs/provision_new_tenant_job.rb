@@ -5,11 +5,17 @@ class ProvisionNewTenantJob < ApplicationJob
 
   retry_on Net::ReadTimeout, wait: 5.seconds, attempts: 3
 
-  def perform(customer_id, payment_data)
-    customer = fetch_asaas_customer(customer_id)
-    external_reference = payment_data["externalReference"]
+  def perform(payment_data)
+    customer = fetch_asaas_customer(payment_data["customer"])
+    checkout_session_id = payment_data["checkoutSession"]
 
     return unless customer
+
+    checkout_session = CheckoutSession.find_by(
+      gateway_provider: ENV.fetch("PAYMENT_GATEWAY_PROVIDER", "asaas"),
+      gateway_checkout_session_id: checkout_session_id
+    )
+    plan_id = checkout_session&.plan_id || payment_data["externalReference"]
 
     user = User.find_or_initialize_by(email: customer["email"])
 
@@ -20,9 +26,10 @@ class ProvisionNewTenantJob < ApplicationJob
     user.name = customer["name"] if user.new_record? || user.name.blank?
     user.password = temp_password if is_new_account
     user.subscription_status = :active
-    user.subscription_expires_at = calculate_subscription_expires(external_reference)
+    user.subscription_expires_at = calculate_subscription_expires(plan_id)
 
     if user.save!
+      checkout_session&.update!(status: "active", user: user)
       if is_new_account
         UserMailer.welcome_email(user, temp_password).deliver_later
       end
@@ -46,6 +53,7 @@ class ProvisionNewTenantJob < ApplicationJob
     when "anual"
       1.year.from_now
     else
+      Airbrake.notify("Referência de plano para cálculo desconhecida. Reference: #{reference}")
       nil # TODO: analisar se faz sentido.
     end
   end

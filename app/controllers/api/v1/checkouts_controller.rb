@@ -12,7 +12,16 @@ module Api::V1
       payment_client = PaymentGateway::Client.new
       response = payment_client.checkout(payload: { plan: })
 
-      render json: response.except(:status), status: response[:status]
+      if response[:id]
+        CheckoutSession.create!(
+          gateway_checkout_session_id: response[:id],
+          gateway_provider: ENV.fetch("PAYMENT_GATEWAY_PROVIDER", "asaas"),
+          plan_id: plan_id,
+          status: "pending"
+        )
+      end
+
+      render json: response.except(:status, :id), status: response[:status]
     end
   end
 end

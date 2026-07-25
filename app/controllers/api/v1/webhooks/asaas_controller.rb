@@ -6,10 +6,9 @@ module Api::V1::Webhooks
       event = params[:event]
 
       if event == "PAYMENT_CONFIRMED"
-        customer_id = params.dig(:payment, :customer)
         payment_data = params[:payment]&.to_unsafe_h
 
-        ProvisionNewTenantJob.perform_later(customer_id, payment_data)
+        ProvisionNewTenantJob.perform_later(payment_data)
       end
 
       head :created
