@@ -12,4 +12,10 @@ class User < ApplicationRecord
     member: 0,
     admin: 1
   }, default: :member
+
+  enum :subscription_status, {
+    active: "active",
+    expired: "expired",
+    cancelled: "cancelled"
+  }
 end
