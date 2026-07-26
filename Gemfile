@@ -16,7 +16,7 @@ gem "rack-attack", "~> 6.8"
 
 gem 'airbrake'
 
-gem 'pagy', '~> 43.5'
+gem 'pagy', '~> 43.6'
 
 gem 'rubyzip'
 
